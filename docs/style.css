@@ -104,3 +104,19 @@ footer { margin-top: 1.4rem; font-size: .9rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto; animation: none; transition: none; }
 }
+
+input, select, textarea, button { font-size: max(1rem, 16px); }
+.onay { min-height: 24px; }
+
+#kod-kaynak { font-family: ui-monospace, monospace; tab-size: 4; }
+#kod-mentoru textarea::placeholder { color: var(--ikincil); opacity: 1; }
+#kod-mentoru pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: .25rem 0;
+  font-size: .95rem;
+}
+.gunluk { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--cizgi); }
+.yedek-alani { margin-top: 1rem; min-width: 0; }
+.yedek-alani input { max-width: 100%; }
+.gunluk summary { overflow-wrap: anywhere; }

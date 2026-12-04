@@ -3,3 +3,5 @@ import './rapor.js';
 import './olcme.js';
 import './cevrimdisi.js';
 import './manifest.js';
+import './kod.js';
+import './gunluk.js';

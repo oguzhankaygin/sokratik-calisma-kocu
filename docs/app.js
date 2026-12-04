@@ -2,6 +2,9 @@ import { hedefler, seviyeler, sureler, planUret, promptUret, projeTalimatlari } 
 import { sablonlar } from './lib/sablonlar.js';
 import { raporOku } from './lib/rapor.js';
 import { testKonulari, testPuanla, kayitOku } from './lib/olcme.js';
+import { kodDilleri, izlemeAdimi, koduKontrolEt, kodPromptUret, kodRaporOku } from './lib/kod.js';
+import { gunlukOturumuOku, haftalikOzet, gunlukYedekle,
+  gunlukYedegiOku, gunlukMarkdown, kavramDurumMetni } from './lib/gunluk.js';
 
 const bul = id => document.getElementById(id);
 const deger = id => bul(id).value;
@@ -302,3 +305,232 @@ if ('serviceWorker' in navigator) {
     // Açık sayfadaki çalışma planı önbellek kurulmasa da çalışır.
   });
 }
+
+secenekleriDoldur('kod-dil', kodDilleri.map(dil => [dil, dil]));
+let kodRaporu;
+function kodGirdisi() {
+  return {
+    dil: deger('kod-dil'), seviye: Number(deger('kod-seviye')), problem: deger('kod-problem'),
+    kod: deger('kod-kaynak'), deneme: deger('kod-deneme'), hata: deger('kod-hata'),
+  };
+}
+
+function kodPromptKopyala() {
+  return panoyaKopyala('kod-prompt', 'kod-durum', 'Metin kopyalandı. Claude sohbetine yapıştır.',
+    'Metin seçildi. Elle kopyalayıp Claude sohbetine yapıştırabilirsin.');
+}
+
+bul('kod-prompt-kopyala').addEventListener('click', () => void kodPromptKopyala());
+bul('kod-form').addEventListener('submit', olay => {
+  olay.preventDefault();
+  const girdi = kodGirdisi();
+  try {
+    if (olay.submitter?.value === 'prompt') {
+      bul('kod-prompt').value = kodPromptUret(girdi);
+      bul('kod-prompt-kutu').hidden = false;
+      void kodPromptKopyala();
+      window.open('https://claude.ai/new', '_blank', 'noopener,noreferrer');
+    } else {
+      if (!girdi.kod.trim() || girdi.kod.length > 20_000) {
+        throw new Error('İncelemek için en fazla 20.000 karakterlik kendi kodunu yaz.');
+      }
+      const bulgular = koduKontrolEt(girdi.kod, girdi.dil, girdi.hata);
+      sonucGoster('kod-sonuc', oge('h3', 'Çevrimdışı kontrol listesi'),
+        bulgular.length ? liste('ul', bulgular.map(({ satir, soru }) => `${satir ? `Satır ${satir}` : 'Hata mesajı'} · ${soru}`)) :
+          oge('p', 'Kontrol listesi bu örnekte bir eşleşme bulmadı.'),
+        oge('h3', 'İzleme tablosu'), oge('p', izlemeAdimi));
+      bildir('kod-durum', `${bulgular.length} yönlendirici soru bulundu.`);
+    }
+  } catch (hata) {
+    bildir('kod-durum', hata.message);
+  }
+});
+
+function gunlukBaglamiGoster() {
+  const { dil, seviye } = kodGirdisi();
+  const sayi = kodRaporu?.kavramlar.length ?? 0;
+  bildir('gunluk-baglam', `${dil} · İpucu seviyesi ${seviye}${sayi ? ` · Rapordan ${sayi} kavram eklenecek` : ''}`);
+}
+
+function raporuKapat() {
+  kodRaporu = undefined;
+  bul('kod-rapor-sonuc').hidden = true;
+  bul('kod-rapor-sonuc').replaceChildren();
+  bildir('kod-rapor-durum', '');
+  gunlukBaglamiGoster();
+}
+
+bul('kod-form').addEventListener('input', () => {
+  bul('kod-sonuc').hidden = true;
+  bul('kod-prompt-kutu').hidden = true;
+  bul('kod-prompt').value = '';
+  bildir('kod-durum', '');
+  raporuKapat();
+});
+bul('kod-rapor-metin').addEventListener('input', raporuKapat);
+bul('kod-rapor-form').addEventListener('submit', olay => {
+  olay.preventDefault();
+  raporuKapat();
+  try {
+    kodRaporu = kodRaporOku(deger('kod-rapor-metin'), deger('kod-kaynak'));
+    const { ozet, sonrakiAdim, kavramlar, bulgular, atilan, gizlenen } = kodRaporu;
+    const icerik = [oge('h3', 'Oturum raporu')];
+    if (ozet) icerik.push(oge('p', ozet));
+    if (sonrakiAdim) icerik.push(oge('h4', 'Sonraki adım'), oge('p', sonrakiAdim));
+    if (kavramlar.length) icerik.push(oge('h4', 'Kavramlar'), liste('ul', kavramlar.map(kavramMetni)));
+    if (bulgular.length) {
+      const liste = oge('ul');
+      for (const { satir, soru, alinti } of bulgular) {
+        const madde = oge('li', `Satır ${satir} civarı · ${soru}`);
+        madde.append(oge('pre', alinti));
+        liste.append(madde);
+      }
+      icerik.push(oge('h4', 'Doğrulanan bulgular'), liste);
+    }
+    sonucGoster('kod-rapor-sonuc', ...icerik);
+    bildir('kod-rapor-durum', `${atilan} öğe atıldı · ${gizlenen} alan gizlendi.` +
+      (gizlenen ? ' Claude çözüm kodu yazdı, gizlendi.' : ''));
+    gunlukBaglamiGoster();
+  } catch (hata) {
+    bildir('kod-rapor-durum', hata.message);
+  }
+});
+
+const gunlukAnahtari = 'sokratik-koc-gunluk-v1';
+let gunluk = [];
+let yedekIstegi = 0;
+try {
+  const yedek = localStorage.getItem(gunlukAnahtari);
+  if (yedek !== null) {
+    gunluk = gunlukYedegiOku(yedek);
+    bul('gunluk-sakla').checked = true;
+  }
+} catch {
+  bildir('gunluk-durum', 'Tarayıcıdaki günlük okunamadı. Bu sayfada yeni oturum ekleyebilirsin.');
+}
+
+function gunluguSakla() {
+  try {
+    if (bul('gunluk-sakla').checked) localStorage.setItem(gunlukAnahtari, gunlukYedekle(gunluk));
+    else localStorage.removeItem(gunlukAnahtari);
+    return true;
+  } catch {
+    bildir('gunluk-durum', 'Tarayıcı kaydı değiştirilemedi. Günlüğü JSON olarak indirebilirsin.');
+    return false;
+  }
+}
+
+function kavramMetni({ ad, durum }) {
+  return `${ad} · ${kavramDurumMetni[durum]}`;
+}
+
+function gunluguGoster() {
+  const haftalar = haftalikOzet(gunluk);
+  bul('gunluk-haftalar').replaceChildren(...(haftalar.length ? haftalar.map((hafta, i) => {
+    const { hafta: ad, oturumSayisi, ortalamaIpucu, eksikKavramlar } = hafta;
+    const bolum = oge('section');
+    const ortalama = ortalamaIpucu.toLocaleString('tr', { maximumFractionDigits: 2 });
+    bolum.append(oge('h4', ad), oge('p', `${oturumSayisi} oturum · Ortalama ipucu seviyesi ${ortalama}`));
+    if (i && ortalamaIpucu < haftalar[i - 1].ortalamaIpucu) {
+      bolum.append(oge('p', 'Önceki kayıtlı haftaya göre daha az ipucu kullanıldı. Benzer görevlerde bu, daha bağımsız çalışmaya işaret edebilir.'));
+    }
+    if (eksikKavramlar.length) {
+      bolum.append(oge('p', 'En sık eksik kalan kavramlar'), liste('ul',
+        eksikKavramlar.slice(0, 5).map(({ ad, sayi }) => `${ad} · ${sayi} oturum`)));
+    }
+    return bolum;
+  }) : [oge('p', 'İlk oturumunu eklediğinde haftalık özet burada görünür.')]));
+  bul('gunluk-kayitlar').hidden = !gunluk.length;
+  bul('gunluk-oturumlar').replaceChildren(...[...gunluk].reverse().map(oturum => {
+    const { tarih, dil, konu, seviye, ogrendim, takildigim, kavramlar } = oturum;
+    const kayit = oge('details');
+    kayit.append(oge('summary', `${tarih} · ${dil} · ${konu}`), oge('p', `İpucu seviyesi ${seviye}`), oge('p', ogrendim));
+    if (takildigim.length) kayit.append(oge('p', 'Takıldığım kavramlar'), liste('ul', takildigim));
+    if (kavramlar.length) kayit.append(oge('p', 'Rapordaki kavramlar'), liste('ul', kavramlar.map(kavramMetni)));
+    return kayit;
+  }));
+  for (const id of ['gunluk-yedek', 'gunluk-markdown']) bul(id).disabled = !gunluk.length;
+}
+
+function yerelTarih() {
+  const simdi = new Date();
+  const yerel = new Date(+simdi - simdi.getTimezoneOffset() * 60_000);
+  return yerel.toISOString().slice(0, 10);
+}
+
+bul('gunluk-form').addEventListener('submit', olay => {
+  olay.preventDefault();
+  try {
+    const { dil, seviye } = kodGirdisi();
+    const oturum = gunlukOturumuOku({
+      tarih: yerelTarih(), dil, seviye, konu: deger('gunluk-konu'), ogrendim: deger('gunluk-ogrendim'),
+      takildigim: deger('gunluk-takildigim').split('\n').map(ad => ad.trim()).filter(Boolean),
+      kavramlar: kodRaporu?.kavramlar ?? [],
+    });
+    const aday = [...gunluk, oturum];
+    gunlukYedekle(aday);
+    gunluk = aday;
+    olay.currentTarget.reset();
+    gunluguGoster();
+    if (gunluguSakla()) bildir('gunluk-durum', 'Oturum günlüğe eklendi.');
+  } catch (hata) {
+    bildir('gunluk-durum', hata.message);
+  }
+});
+bul('gunluk-sakla').addEventListener('change', () => {
+  if (gunluguSakla()) bildir('gunluk-durum', bul('gunluk-sakla').checked
+    ? 'Günlük bu tarayıcıya kaydediliyor.' : 'Günlüğün tarayıcıdaki kalıcı kaydı kaldırıldı.');
+});
+bul('gunluk-sil').addEventListener('click', () => {
+  yedekIstegi++;
+  gunluk = [];
+  bul('gunluk-sakla').checked = false;
+  bul('gunluk-form').reset();
+  bul('gunluk-yukle').value = '';
+  gunluguGoster();
+  if (gunluguSakla()) bildir('gunluk-durum', 'Günlük verileri silindi.');
+});
+
+function gunlukIndir(metin, tur, ad) {
+  const adres = URL.createObjectURL(new Blob([metin], { type: tur }));
+  const baglanti = oge('a');
+  baglanti.download = ad;
+  baglanti.href = adres;
+  baglanti.click();
+  setTimeout(() => URL.revokeObjectURL(adres), 1000);
+}
+bul('gunluk-yedek').addEventListener('click', () =>
+  gunlukIndir(gunlukYedekle(gunluk), 'application/json', 'kod-mentoru-gunluk.json'));
+bul('gunluk-markdown').addEventListener('click', () =>
+  gunlukIndir(gunlukMarkdown(gunluk), 'text/markdown;charset=utf-8', 'kod-mentoru-gunluk.md'));
+
+bul('gunluk-yukle').addEventListener('change', async olay => {
+  const alan = olay.currentTarget;
+  const dosya = alan.files[0];
+  if (!dosya) return;
+  const istek = ++yedekIstegi;
+  alan.value = '';
+  try {
+    if (dosya.size > 24_000_000) throw new Error('Yedek dosyası boyut sınırını aşıyor.');
+    const yeni = gunlukYedegiOku(await dosya.text());
+    if (istek !== yedekIstegi) return;
+    const gorulen = new Set(gunluk.map(oturum => JSON.stringify(oturum)));
+    const aday = [...gunluk];
+    for (const oturum of yeni) {
+      const anahtar = JSON.stringify(oturum);
+      if (gorulen.has(anahtar)) continue;
+      gorulen.add(anahtar);
+      aday.push(oturum);
+    }
+    gunlukYedekle(aday);
+    const eklenen = aday.length - gunluk.length;
+    gunluk = aday;
+    gunluguGoster();
+    if (gunluguSakla()) bildir('gunluk-durum', `Yedekten ${eklenen} yeni oturum eklendi.`);
+  } catch (hata) {
+    if (istek === yedekIstegi) bildir('gunluk-durum', hata.message);
+  }
+});
+
+gunlukBaglamiGoster();
+gunluguGoster();

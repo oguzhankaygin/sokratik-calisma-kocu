@@ -24,6 +24,7 @@
         <button type="button" id="sekme-oturum" role="tab" aria-selected="true" aria-controls="oturum">Oturum kur</button>
         <button type="button" id="sekme-proje" role="tab" aria-selected="false" aria-controls="proje" tabindex="-1">Kalıcı kullanım</button>
         <button type="button" id="sekme-olcme" role="tab" aria-selected="false" aria-controls="olcme" tabindex="-1">Kendini sına</button>
+        <button type="button" id="sekme-kod" role="tab" aria-selected="false" aria-controls="kod-mentoru" tabindex="-1">Kod mentörü</button>
       </div>
     </nav>
 
@@ -103,8 +104,90 @@
       <div id="aciklamalar" hidden></div>
     </section>
 
+    <section id="kod-mentoru" role="tabpanel" aria-labelledby="sekme-kod" hidden>
+      <h2>Kendi kodunu incele</h2>
+      <form id="kod-form">
+        <div class="alanlar">
+          <label>Dil <select id="kod-dil"></select></label>
+          <label>İpucu seviyesi
+            <select id="kod-seviye">
+              <option value="1">1 · Yalnızca soru</option>
+              <option value="2">2 · Kavram ipucu</option>
+              <option value="3">3 · Hatanın satırı ve kavramı</option>
+            </select>
+          </label>
+          <label class="genis">Problem tanımı
+            <textarea id="kod-problem" rows="2" maxlength="2000" required placeholder="Problemi kendi cümlelerinle yaz."></textarea>
+          </label>
+          <label class="genis">Kendi kodun (en fazla 20.000 karakter)
+            <textarea id="kod-kaynak" rows="8" maxlength="20000" wrap="off" spellcheck="false" autocapitalize="off" autocorrect="off" required></textarea>
+          </label>
+          <label class="genis">Ne denedin, nerede takıldın?
+            <textarea id="kod-deneme" rows="3" maxlength="2000" required></textarea>
+          </label>
+          <label class="genis">Hata mesajı (isteğe bağlı)
+            <textarea id="kod-hata" rows="2" maxlength="4000" spellcheck="false"></textarea>
+          </label>
+        </div>
+        <div class="eylemler">
+          <button class="birincil" type="submit" value="kontrol">Çevrimdışı kontrol et</button>
+          <button type="submit" value="prompt">Claude’da aç</button>
+        </div>
+      </form>
+      <p id="kod-durum" class="durum" role="status"></p>
+      <section id="kod-sonuc" class="sonuc" tabindex="-1" hidden></section>
+      <div id="kod-prompt-kutu" class="sonuc" hidden>
+        <label>Hazır sohbet metni <textarea id="kod-prompt" rows="6" readonly></textarea></label>
+        <button id="kod-prompt-kopyala" type="button">Metni kopyala</button>
+        <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude sekmesini aç</a>
+      </div>
+      <details>
+        <summary>Claude yanıtını yapıştır</summary>
+        <p>Oturum sonunda “JSON raporu” iste. Alıntılar yukarıdaki kodunla karşılaştırılır.</p>
+        <form id="kod-rapor-form">
+          <label>JSON raporu <textarea id="kod-rapor-metin" rows="5" maxlength="100000" required></textarea></label>
+          <button type="submit">Raporu göster</button>
+        </form>
+        <p id="kod-rapor-durum" class="durum" role="status"></p>
+        <section id="kod-rapor-sonuc" class="sonuc" tabindex="-1" hidden></section>
+      </details>
+
+      <section class="gunluk" aria-labelledby="gunluk-baslik">
+        <h2 id="gunluk-baslik">Öğrenme günlüğü</h2>
+        <form id="gunluk-form">
+          <div class="alanlar">
+            <label class="genis">Konu veya kavram <input id="gunluk-konu" maxlength="180" required></label>
+            <label class="genis">Bugün ne öğrendin?
+              <textarea id="gunluk-ogrendim" rows="3" maxlength="2000" required></textarea>
+            </label>
+            <label class="genis">Takıldığın kavramlar (isteğe bağlı)
+              <textarea id="gunluk-takildigim" rows="2" maxlength="2420" placeholder="Her satıra bir kavram yaz."></textarea>
+            </label>
+          </div>
+          <p id="gunluk-baglam"></p>
+          <button class="birincil" type="submit">Oturumu günlüğe ekle</button>
+        </form>
+        <label class="onay"><input id="gunluk-sakla" type="checkbox"> Günlüğümü bu tarayıcıda sakla</label>
+        <div class="eylemler">
+          <button id="gunluk-yedek" type="button">JSON yedeği indir</button>
+          <button id="gunluk-markdown" type="button">Markdown indir</button>
+          <button id="gunluk-sil" type="button">Verilerimi sil</button>
+        </div>
+        <label class="yedek-alani">JSON yedeği ekle
+          <input id="gunluk-yukle" type="file" accept=".json,application/json">
+        </label>
+        <p id="gunluk-durum" class="durum" role="status"></p>
+        <h3>Haftalık özet</h3>
+        <div id="gunluk-haftalar"></div>
+        <details id="gunluk-kayitlar" hidden>
+          <summary>Günlük kayıtları</summary>
+          <div id="gunluk-oturumlar"></div>
+        </details>
+      </section>
+    </section>
+
     <footer>
-      <p>Bu sayfa girdilerini sunucuya göndermez. Metni Claude’a yapıştırdığında Claude ile paylaşırsın. Skorlar yalnızca izin verirsen tarayıcıya kaydedilir.</p>
+      <p>Bu sayfa girdilerini sunucuya göndermez. Metni Claude’a yapıştırdığında Claude ile paylaşırsın. Skorlar ve öğrenme günlüğü yalnızca izin verirsen tarayıcıya kaydedilir.</p>
       <p><a href="https://oguzhankaygin.github.io/ders-yz-rehberi/">Ders Bazlı Yapay Zekâ Rehberi</a> · <a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a></p>
     </footer>
     <noscript>Çalışma araçlarını kullanmak için JavaScript’i etkinleştir.</noscript>

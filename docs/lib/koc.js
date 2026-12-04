@@ -37,7 +37,7 @@ Yeni sohbette konu, seviye, çalışma hedefi ve süre eksikse oturuma başlamad
 ${raporTalimatlari}`;
 }
 
-function guvenliJson(deger) {
+export function guvenliJson(deger) {
   return JSON.stringify(deger).replace(/[<>&]/g, karakter =>
     `\\u${karakter.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }

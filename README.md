@@ -14,9 +14,23 @@ Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → 
 
 **Kendini sına** sekmesinde bir konunun 10 soruluk ön testini çöz, aynı konu üzerinde çalış ve 10 soruluk son testi tamamla. Sayfa iki skoru ve aralarındaki puan farkını gösterir. İki testin açıklamaları son testten sonra açılır. Karşılaştırmalı uygulama için [ölçme protokolüne](degerlendirme/README.md) bak.
 
+## Kod mentörü
+
+1. **Kod mentörü** sekmesinde Python veya JavaScript seç. Problemi kendi cümlelerinle yaz, en fazla 20.000 karakterlik kodunu ve denemeni ekle. Varsa hata mesajını yapıştır.
+2. **Çevrimdışı kontrol et** ile ilgili satırlara ilişkin soruları incele. Küçük bir girdiyle izleme tablosunu doldur.
+3. İstersen ipucu seviyesini seç ve **Claude’da aç** ile hazırlanan istemi kendi Claude hesabında kullan. Seviye 1 soru, seviye 2 kavram ipucu, seviye 3 hatanın satırı ve kavramı içindir. Oturum bitince “JSON raporu” iste ve **Claude yanıtını yapıştır** bölümünde aç. Sayfa alıntıları kaynak kod ve satır numarasıyla denetler, atılan öğeleri ve gizlenen kod alanlarını sayar.
+4. Bugün ne öğrendiğini ve takıldığın kavramları kendi ifadelerinle günlüğe ekle. Günlük, seçili dil ve ipucu seviyesiyle birlikte varsa doğrulanmış raporun kavram durumlarını kaydeder. ISO hafta özetinde oturum sayısı, ortalama ipucu ve tekrarlayan eksikler yer alır.
+5. Kalıcı kayıt istiyorsan **Günlüğümü bu tarayıcıda sakla** seçeneğini işaretle. **Verilerimi sil** günlük kayıtlarını temizler. JSON yedeği yüklemek geçerli yeni kayıtları günlüğe ekler. Markdown günlüğü öğretmeninle paylaşabilirsin.
+
+### Gerekli bilgiler
+
+Dil, problem tanımı, kendi kodun, denemen ve ipucu seviyesi oturumu başlatmak için yeterli. Çevrimdışı kontrol ve günlük için hesap, API anahtarı veya ek hizmet gerekmez. Claude sohbeti için internet bağlantısı ve kendi Claude hesabın gerekir.
+
+Çevrimdışı kontrol kodu çalıştırmadan basit belirteç kurallarıyla olası sorunları işaretler. Karmaşık kapsamları ve dil yapılarını tam çözümlemez. Claude raporundaki kod gizleme sezgiseldir. Günlükte kaynak kod, hata mesajı veya sohbet metni yerine öğrenme notları ve kavram durumları saklanır. Daha düşük ipucu ortalamasını benzer güçlükteki görevlerde bağımsızlık göstergesi olarak yorumla. [Kod mentörü deneme protokolü](degerlendirme/README.md#kod-mentörü-deneme-protokolü)
+
 ## Gizlilik
 
-Site form verilerini sunucuya göndermez. Claude’a yapıştırdığın metin ve eklediğin notlar Claude ile paylaşılır. Uygulama öğrencinin girdilerini veya raporlarını kalıcı olarak saklamaz. Skorlar ancak seçeneği işaretlersen bu tarayıcının localStorage alanına yazılır. Seçeneği kapatınca kalıcı kayıt kaldırılır. **Skorları temizle** hem açık sayfadaki hem tarayıcıdaki skorları siler.
+Site form verilerini sunucuya göndermez. Claude’a yapıştırdığın metin ve eklediğin notlar Claude ile paylaşılır. Uygulama kaynak kodu ve Claude raporunun ham metnini kalıcı olarak saklamaz. Skorlar ve öğrenme günlüğü kendi saklama seçeneklerini işaretlersen bu tarayıcının localStorage alanına yazılır. Seçeneği kapatınca ilgili kalıcı kayıt kaldırılır. **Skorları temizle** hem açık sayfadaki hem tarayıcıdaki skorları siler.
 
 ## Sınırlamalar
 

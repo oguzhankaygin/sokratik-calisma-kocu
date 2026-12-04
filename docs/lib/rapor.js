@@ -1,25 +1,33 @@
-function* jsonAdaylari(metin) {
-  for (const eslesme of metin.matchAll(/```(?:json)?[ \t]*\r?\n([\s\S]*?)```/gi)) {
-    yield eslesme[1].trim();
-  }
-  yield metin.trim();
-  // Çevreleyen metinden, JSON dizgilerindeki parantezleri atlayarak nesneleri çıkar.
-  for (let bas = metin.indexOf('{'); bas !== -1; bas = metin.indexOf('{', bas + 1)) {
-    let derinlik = 0;
-    let dizgi = false;
-    for (let i = bas; i < metin.length; i++) {
-      const karakter = metin[i];
-      if (dizgi && karakter === '\\') {
-        i++;
-      } else if (karakter === '"') {
-        dizgi = !dizgi;
-      } else if (!dizgi && karakter === '{') {
-        derinlik++;
-      } else if (!dizgi && karakter === '}' && --derinlik === 0) {
-        yield metin.slice(bas, i + 1);
-        break;
+export function* jsonAdaylari(metin) {
+  // Bir başlangıca dışarıdan, dizgi dışında ulaşıldığında sonucu tekrar kullanılabilir.
+  const bitisler = new Int32Array(metin.length);
+  let deneme = 0;
+  for (let bas = metin.indexOf('{'); bas !== -1 && deneme < 200; bas = metin.indexOf('{', bas + 1)) {
+    deneme++;
+    let sonraki = bas + 1;
+    while (sonraki < metin.length && ' \t\r\n'.includes(metin[sonraki])) sonraki++;
+    if (metin[sonraki] !== '"' && metin[sonraki] !== '}') continue;
+    if (bitisler[bas] === 0) {
+      const acik = [bas];
+      let dizgi = false;
+      for (let i = bas + 1; i < metin.length; i++) {
+        const karakter = metin[i];
+        if (dizgi && karakter === '\\') {
+          i++;
+        } else if (karakter === '"') {
+          dizgi = !dizgi;
+        } else if (!dizgi && karakter === '{') {
+          if (bitisler[i] === -1) break;
+          if (bitisler[i] > 0) i = bitisler[i] - 1;
+          else acik.push(i);
+        } else if (!dizgi && karakter === '}') {
+          bitisler[acik.pop()] = i + 1;
+          if (!acik.length) break;
+        }
       }
+      for (const konum of acik) bitisler[konum] = -1;
     }
+    if (bitisler[bas] > 0) yield metin.slice(bas, bitisler[bas]);
   }
 }
 
