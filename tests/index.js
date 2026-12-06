@@ -5,3 +5,4 @@ import './cevrimdisi.js';
 import './manifest.js';
 import './kod.js';
 import './gunluk.js';
+import './ilerleme.js';

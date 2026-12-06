@@ -1,5 +1,5 @@
 import { guvenliJson } from './koc.js';
-import { jsonAdaylari } from './rapor.js';
+import { alintiNormali, jsonAdaylari } from './rapor.js';
 
 export const kodDilleri = ['Python', 'JavaScript'];
 export const ipucuSeviyeleri = [1, 2, 3];
@@ -295,11 +295,6 @@ function kodBloguVar(metin) {
     if ((kodSatiri = kod ? kodSatiri + 1 : 0) >= 3) return true;
   }
   return false;
-}
-
-function alintiNormali(metin) {
-  return metin.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[‐‑‒–—―−]/g, '-')
-    .replace(/\s+/g, ' ').trim();
 }
 
 function alintiDogrulayici(kod) {

@@ -14,6 +14,16 @@ Telefonda tarayıcı menüsündeki **Ana ekrana ekle** (iPhone’da Paylaş → 
 
 **Kendini sına** sekmesinde bir konunun 10 soruluk ön testini çöz, aynı konu üzerinde çalış ve 10 soruluk son testi tamamla. Sayfa iki skoru ve aralarındaki puan farkını gösterir. İki testin açıklamaları son testten sonra açılır. Karşılaştırmalı uygulama için [ölçme protokolüne](degerlendirme/README.md) bak.
 
+## İlerleme
+
+1. **Kendini sına** bölümünde ön veya son testi bitir ve sonucunu **İlerlemeye kaydet**. İki testi de bitirdikten sonra aynı konuda yeni bir ön test başlatabilirsin. **Oturum kur** bölümünde konu ve ders notuyla birlikte Claude raporunu gösterip kaydedebilir, **İlerleme** sekmesinde puan ve takıldığın kavramlarla öz değerlendirme ekleyebilirsin.
+2. **İlerleme** sekmesinde konuyu seç. Türkçe büyük/küçük harf ve boşluk farkları aynı konu altında toplanır. Grafik her puan kaynağını ayrı bir çizgide gösterir. Test puanı 100 üzerinden gösterilir. Öz değerlendirme puanı isteğe bağlıdır, Claude raporu puansızdır.
+3. Alt kavram tablosu yanlış/görülme sayısını ve son üç kayıttaki eğilimi gösterir. Eğilim için bu aralıkta kavramın ilk ve son yanlış oranı karşılaştırılır. İki gözlemden azsa **Yetersiz veri** görünür. Tekrar önceliği toplam yanlış sayısına son üç kayıttaki yanlışların iki katını ekler. Testte her soru bir gözlemdir. Öz değerlendirmedeki takılmalar ve Claude raporundaki alıntısı ders notuyla eşleşen zayıf noktalar birer zorlanma olarak sayılır. Bu iki kaynak kavrama verilen doğru yanıtları ölçmez.
+4. Öncelikli en çok iki kavramın sorularını ve Feynman adımlarını çevrimdışı aç veya **Bu kavramlarla Claude’da aç** ile odaklı bir oturum başlat. Claude’un sonraki adımının rapor biçimi denetlenir. Alıntı eşleşmesi, önerinin doğruluğunu ölçmez.
+5. **İlerleme verilerini yönet** bölümünde kalıcı tarayıcı kaydını açabilir, JSON yedeği indirebilir veya ekleyebilirsin. Yedekler kayıt kimliğine göre birleştirilir. **Markdown indir** ve **Raporu yazdır** tüm kayıtlı konuları kapsar. **İlerlemeyi sil** ilerleme kayıtlarını bu sayfadan ve tarayıcıdan kaldırır. Her yedek en fazla 1.000 kayıt ve 2.000.000 karakter içerebilir.
+
+Eski skor kayıtlarında soru yanıtları ve kavram etiketleri bulunmadığı için bunlar ilerlemeye otomatik taşınmaz. Aynı test setini yeniden çözmek soruları hatırlamanı da ölçebilir.
+
 ## Kod mentörü
 
 1. **Kod mentörü** sekmesinde Python veya JavaScript seç. Problemi kendi cümlelerinle yaz, en fazla 20.000 karakterlik kodunu ve denemeni ekle. Varsa hata mesajını yapıştır.
@@ -30,7 +40,7 @@ Dil, problem tanımı, kendi kodun, denemen ve ipucu seviyesi oturumu başlatmak
 
 ## Gizlilik
 
-Site form verilerini sunucuya göndermez. Claude’a yapıştırdığın metin ve eklediğin notlar Claude ile paylaşılır. Uygulama kaynak kodu ve Claude raporunun ham metnini kalıcı olarak saklamaz. Skorlar ve öğrenme günlüğü kendi saklama seçeneklerini işaretlersen bu tarayıcının localStorage alanına yazılır. Seçeneği kapatınca ilgili kalıcı kayıt kaldırılır. **Skorları temizle** hem açık sayfadaki hem tarayıcıdaki skorları siler.
+Site form verilerini sunucuya göndermez. Claude’a yapıştırdığın metin ve eklediğin notlar Claude ile paylaşılır. Uygulama kaynak kodu ve Claude raporunun ham metnini kalıcı olarak saklamaz. Skorlar, konu ilerlemesi ve öğrenme günlüğü kendi saklama seçeneklerini işaretlersen bu tarayıcının localStorage alanına yazılır. Seçeneği kapatınca ilgili kalıcı kayıt kaldırılır. **Skorları temizle** hem açık sayfadaki hem tarayıcıdaki skorları siler.
 
 ## Sınırlamalar
 

@@ -4,6 +4,7 @@
   "on": [
     {
       "soru": "f(x)=x² için f′(3) kaçtır?",
+      "kavram": "Kuvvet kuralı",
       "secenekler": [
         "3",
         "6",
@@ -14,6 +15,7 @@
     },
     {
       "soru": "f(x)=7 için türev nedir?",
+      "kavram": "Sabit fonksiyonun türevi",
       "secenekler": [
         "0",
         "1",
@@ -24,6 +26,7 @@
     },
     {
       "soru": "f(x)=3x+1 doğrusunun eğimi kaçtır?",
+      "kavram": "Doğrunun eğimi",
       "secenekler": [
         "1",
         "4",
@@ -34,6 +37,7 @@
     },
     {
       "soru": "Bir noktadaki türev grafikte neyi verir?",
+      "kavram": "Teğet ve anlık değişim hızı",
       "secenekler": [
         "Teğet eğimini",
         "Noktanın yüksekliğini",
@@ -44,6 +48,7 @@
     },
     {
       "soru": "Konum metre, zaman saniye ise konumun zamana göre türevinin birimi nedir?",
+      "kavram": "Türevin birimi",
       "secenekler": [
         "m·s",
         "m/s",
@@ -54,6 +59,7 @@
     },
     {
       "soru": "f(1)=2 ve f(4)=8 ise [1,4] aralığında ortalama değişim hızı kaçtır?",
+      "kavram": "Ortalama değişim hızı",
       "secenekler": [
         "6",
         "3",
@@ -64,6 +70,7 @@
     },
     {
       "soru": "Bir fonksiyonun türevi aralık boyunca negatifse fonksiyon ne yapar?",
+      "kavram": "Türevin işareti ve monotonluk",
       "secenekler": [
         "Artar",
         "Azalır",
@@ -74,6 +81,7 @@
     },
     {
       "soru": "f(x)=x³ için f′(2) kaçtır?",
+      "kavram": "Kuvvet kuralı",
       "secenekler": [
         "12",
         "6",
@@ -84,6 +92,7 @@
     },
     {
       "soru": "f(x)=x² için teğetin yatay olduğu x değeri nedir?",
+      "kavram": "Yatay teğet",
       "secenekler": [
         "2",
         "1",
@@ -94,6 +103,7 @@
     },
     {
       "soru": "f(x)=abs(x) fonksiyonunun x=0 noktasında türevi neden yoktur?",
+      "kavram": "Türevlenebilirlik",
       "secenekler": [
         "Değeri sıfır olduğundan",
         "Sağ ve sol eğim farklı olduğundan",
@@ -106,6 +116,7 @@
   "son": [
     {
       "soru": "g(x)=x² için g′(4) kaçtır?",
+      "kavram": "Kuvvet kuralı",
       "secenekler": [
         "8",
         "16",
@@ -116,6 +127,7 @@
     },
     {
       "soru": "g(x)=−5 için türev nedir?",
+      "kavram": "Sabit fonksiyonun türevi",
       "secenekler": [
         "−5",
         "−1",
@@ -126,6 +138,7 @@
     },
     {
       "soru": "g(x)=−2x+5 doğrusunun eğimi kaçtır?",
+      "kavram": "Doğrunun eğimi",
       "secenekler": [
         "5",
         "−2",
@@ -136,6 +149,7 @@
     },
     {
       "soru": "Bir grafikte bir noktadaki anlık değişim hızını hangi doğru temsil eder?",
+      "kavram": "Teğet ve anlık değişim hızı",
       "secenekler": [
         "Y ekseni",
         "İki ayrı noktadan geçen kesen",
@@ -146,6 +160,7 @@
     },
     {
       "soru": "Hacim litre, zaman dakika ise hacmin zamana göre türevinin birimi nedir?",
+      "kavram": "Türevin birimi",
       "secenekler": [
         "L/dk",
         "L·dk",
@@ -156,6 +171,7 @@
     },
     {
       "soru": "g(2)=3 ve g(5)=12 ise [2,5] aralığında ortalama değişim hızı kaçtır?",
+      "kavram": "Ortalama değişim hızı",
       "secenekler": [
         "9",
         "3",
@@ -166,6 +182,7 @@
     },
     {
       "soru": "Bir fonksiyonun türevi aralık boyunca pozitifse fonksiyon ne yapar?",
+      "kavram": "Türevin işareti ve monotonluk",
       "secenekler": [
         "Sabit kalır",
         "Azalır",
@@ -176,6 +193,7 @@
     },
     {
       "soru": "g(x)=x³ için g′(3) kaçtır?",
+      "kavram": "Kuvvet kuralı",
       "secenekler": [
         "27",
         "9",
@@ -186,6 +204,7 @@
     },
     {
       "soru": "g(x)=(x−2)² için teğetin yatay olduğu x değeri nedir?",
+      "kavram": "Yatay teğet",
       "secenekler": [
         "0",
         "2",
@@ -196,6 +215,7 @@
     },
     {
       "soru": "g(x)=abs(x−1) fonksiyonunun x=1 noktasında türevi neden yoktur?",
+      "kavram": "Türevlenebilirlik",
       "secenekler": [
         "Fonksiyon tanımsız olduğundan",
         "Değeri sıfır olduğundan",

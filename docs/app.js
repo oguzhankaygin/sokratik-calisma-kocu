@@ -6,6 +6,10 @@ import { kodDilleri, izlemeAdimi, koduKontrolEt, kodPromptUret, kodRaporOku } fr
 import { gunlukOturumuOku, haftalikOzet, gunlukYedekle,
   gunlukYedegiOku, gunlukMarkdown, kavramDurumMetni } from './lib/gunluk.js';
 
+import { ilerlemeKaynaklari, ilerlemeYedekSiniri, ilerlemeAnahtari, ilerlemeBirlestir,
+  ilerlemeYedekle, ilerlemeYedegiOku, ilerlemeyiGrupla, kavramOzeti, tekrarPlani,
+  ilerlemeMarkdown, testIlerlemeVerisi, ozDegerlendirmeVerisi } from './lib/ilerleme.js';
+
 const bul = id => document.getElementById(id);
 const deger = id => bul(id).value;
 const bildir = (id, mesaj) => { bul(id).textContent = mesaj; };
@@ -105,16 +109,31 @@ function promptKopyala(claudeAc = false) {
     'Metni seçip elle kopyalayabilirsin.' + sonEk);
 }
 
+let odakliRaporBaglami;
+
+function raporBaglaminiAyarla(baglam) {
+  odakliRaporBaglami = baglam;
+  bul('rapor-baglam').hidden = !baglam;
+  bildir('rapor-baglam', baglam ? `Açılan odaklı oturumun rapor konusu · ${baglam.konu}` : '');
+}
+
+bul('kurucu').addEventListener('input', () => raporBaglaminiAyarla());
+
+function claudeOturumuAc(girdi) {
+  bul('prompt').value = promptUret(girdi);
+  bul('prompt-kutu').hidden = false;
+  // Kopyalama ve sekme açma tıklama bağlamında başlar.
+  void promptKopyala(true);
+  window.open('https://claude.ai/new', '_blank', 'noopener,noreferrer');
+}
+
 bul('kurucu').addEventListener('submit', olay => {
   olay.preventDefault();
   const girdi = oturumGirdisi();
   try {
     if (olay.submitter?.value === 'prompt') {
-      bul('prompt').value = promptUret(girdi);
-      bul('prompt-kutu').hidden = false;
-      // İki işlem de tıklama bağlamında ve herhangi bir await öncesinde başlar.
-      void promptKopyala(true);
-      window.open('https://claude.ai/new', '_blank', 'noopener,noreferrer');
+      claudeOturumuAc(girdi);
+      raporBaglaminiAyarla();
     } else {
       const { konu, bloklar, sorular, feynman } = planUret(girdi);
       bildir('oturum-durum', '');
@@ -134,15 +153,32 @@ bul('proje-kopyala').addEventListener('click', () => void panoyaKopyala(
   'proje-metin', 'proje-durum', 'Proje talimatı kopyalandı.', 'Talimatı seçip elle kopyalayabilirsin.',
 ));
 
+let sonRaporAdayi;
 bul('rapor-form').addEventListener('submit', olay => {
   olay.preventDefault();
   try {
-    const { ozet, sonrakiAdim, alintilar, dogrulanmayan } = raporOku(deger('rapor-metin'), deger('not'));
-    sonucGoster('rapor-sonuc', oge('h2', 'Öğrendiklerim'), oge('p', ozet),
+    const baglam = odakliRaporBaglami ?? oturumGirdisi();
+    const { ozet, sonrakiAdim, alintilar, zayifNoktalar, atilan } = raporOku(deger('rapor-metin'), baglam.not);
+    const konu = baglam.konu.trim();
+    const kavramlar = zayifNoktalar.map(({ ad }) => ({ ad, yanlis: true }));
+    const imza = JSON.stringify([ilerlemeAnahtari(konu), ozet, sonrakiAdim, alintilar, zayifNoktalar]);
+    if (sonRaporAdayi?.imza !== imza) {
+      sonRaporAdayi = { imza, kayit: ilerlemeAdayi({ konu, kaynak: 'claude', kavramlar, sonrakiAdim }) };
+    }
+    const icerik = [oge('h2', 'Öğrendiklerim'), oge('p', ozet),
       oge('h3', 'Sonraki adım'), oge('p', sonrakiAdim),
       oge('h3', 'Ders notundan doğrulanan alıntılar'),
-      alintilar.length ? liste('ul', alintilar) : oge('p', 'Doğrulanan alıntı yok.'));
-    bildir('rapor-durum', dogrulanmayan ? `${dogrulanmayan} alıntı ders notunda bulunamadı ve gösterilmedi.` : '');
+      alintilar.length ? liste('ul', alintilar) : oge('p', 'Doğrulanan alıntı yok.')];
+    if (zayifNoktalar.length) {
+      icerik.push(oge('h3', 'Zayıf noktalar'), liste('ul', zayifNoktalar.map(({ ad, alinti }) => `${ad} · ${alinti}`)));
+    }
+    if (konu) {
+      icerik.push(oge('p', `İlerleme konusu · ${konu}`),
+        ilerlemeKaydetDugmesi(sonRaporAdayi.kayit, 'rapor-durum'));
+    }
+    sonucGoster('rapor-sonuc', ...icerik);
+    bildir('rapor-durum', [atilan ? `${atilan} rapor öğesi atıldı.` : '',
+      konu ? '' : 'Kaydetmek için yukarıya konuyu yaz ve raporu yeniden göster.'].filter(Boolean).join(' '));
   } catch (hata) {
     bul('rapor-sonuc').hidden = true;
     bildir('rapor-durum', hata.message);
@@ -151,6 +187,7 @@ bul('rapor-form').addEventListener('submit', olay => {
 
 const kayitAnahtari = 'sokratik-koc-skor-v1';
 let skorlar = {};
+const testIlerlemeAdaylari = new Map();
 let acikTest;
 let istek = 0;
 
@@ -182,6 +219,11 @@ function skorGoster() {
   bildir('teste-basla', son !== undefined ? 'Açıklamaları göster' : on !== undefined ? 'Son teste başla' : 'Ön teste başla');
   bul('teste-basla').disabled = Boolean(acikTest);
   bul('konuyla-calis').hidden = on === undefined || son !== undefined;
+  bul('test-tekrar').hidden = son === undefined;
+  const adaylar = [...(testIlerlemeAdaylari.get(deger('test-konu'))?.values() ?? [])];
+  const eylemler = bul('test-ilerleme-eylemleri');
+  eylemler.replaceChildren(...adaylar.map(kayit => ilerlemeKaydetDugmesi(kayit, 'test-durum', ilerlemeKaynaklari[kayit.kaynak])));
+  eylemler.hidden = !adaylar.length;
 }
 
 function testiKapat() {
@@ -198,6 +240,7 @@ bul('sakla').addEventListener('change', () => {
 });
 bul('sil').addEventListener('click', () => {
   skorlar = {};
+  testIlerlemeAdaylari.clear();
   bul('sakla').checked = false;
   testiKapat();
   if (kaydiGuncelle()) bildir('test-durum', 'Tüm skorlar temizlendi.');
@@ -212,6 +255,7 @@ bul('test-konu').addEventListener('change', () => {
 bul('konuyla-calis').addEventListener('click', () => {
   const [id, konu] = testKonulari.find(([id]) => id === deger('test-konu'));
   bul('konu').value = konu;
+  raporBaglaminiAyarla();
   bul('sablon').value = id === 'turev' ? 'Matematik / Kalkülüs' : 'Veri Yapıları';
   bul('sablon').dispatchEvent(new Event('change'));
   sekmeAc(bul('sekme-oturum'));
@@ -286,6 +330,9 @@ bul('test-form').addEventListener('submit', olay => {
   const yanitlar = veri[asama].map((_, i) => form.has(`soru-${i}`) ? Number(form.get(`soru-${i}`)) : NaN);
   try {
     const puan = testPuanla(veri[asama], yanitlar);
+    const kayit = ilerlemeAdayi(testIlerlemeVerisi(veri.konu, asama, puan, veri[asama], yanitlar));
+    if (!testIlerlemeAdaylari.has(id)) testIlerlemeAdaylari.set(id, new Map());
+    testIlerlemeAdaylari.get(id).set(asama, kayit);
     skorlar[id] = { ...skorlar[id], [asama]: puan };
     testiKapat();
     skorGoster();
@@ -297,6 +344,14 @@ bul('test-form').addEventListener('submit', olay => {
   } catch (hata) {
     bildir('test-durum', hata.message);
   }
+});
+
+bul('test-tekrar').addEventListener('click', () => {
+  delete skorlar[deger('test-konu')];
+  testiKapat();
+  skorGoster();
+  kaydiGuncelle();
+  bul('teste-basla').click();
 });
 
 skorGoster();
@@ -491,7 +546,7 @@ bul('gunluk-sil').addEventListener('click', () => {
   if (gunluguSakla()) bildir('gunluk-durum', 'Günlük verileri silindi.');
 });
 
-function gunlukIndir(metin, tur, ad) {
+function dosyaIndir(metin, tur, ad) {
   const adres = URL.createObjectURL(new Blob([metin], { type: tur }));
   const baglanti = oge('a');
   baglanti.download = ad;
@@ -500,9 +555,9 @@ function gunlukIndir(metin, tur, ad) {
   setTimeout(() => URL.revokeObjectURL(adres), 1000);
 }
 bul('gunluk-yedek').addEventListener('click', () =>
-  gunlukIndir(gunlukYedekle(gunluk), 'application/json', 'kod-mentoru-gunluk.json'));
+  dosyaIndir(gunlukYedekle(gunluk), 'application/json', 'kod-mentoru-gunluk.json'));
 bul('gunluk-markdown').addEventListener('click', () =>
-  gunlukIndir(gunlukMarkdown(gunluk), 'text/markdown;charset=utf-8', 'kod-mentoru-gunluk.md'));
+  dosyaIndir(gunlukMarkdown(gunluk), 'text/markdown;charset=utf-8', 'kod-mentoru-gunluk.md'));
 
 bul('gunluk-yukle').addEventListener('change', async olay => {
   const alan = olay.currentTarget;
@@ -534,3 +589,296 @@ bul('gunluk-yukle').addEventListener('change', async olay => {
 
 gunlukBaglamiGoster();
 gunluguGoster();
+
+const ilerlemeDeposu = 'sokratik-koc-ilerleme-v1';
+let ilerlemeKayitlari = [];
+let ilerlemeKimlikleri = new Set();
+let ilerlemeGruplari = new Map();
+let ilerlemeYuklemeIstegi = 0;
+
+function ilerlemeAdayi(veri) {
+  return { id: crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),
+    sayi => sayi.toString(16).padStart(2, '0')).join(''), tarih: new Date().toISOString(), ...veri };
+}
+
+function ilerlemeKaydetDugmesi(kayit, durum, ad) {
+  const dugme = oge('button', ad ? `${ad} sonucunu ilerlemeye kaydet` : 'İlerlemeye kaydet');
+  dugme.type = 'button';
+  dugme.dataset.ilerlemeKimligi = kayit.id;
+  dugme.disabled = ilerlemeKimlikleri.has(kayit.id);
+  dugme.addEventListener('click', () => ilerlemeyeEkle(kayit, durum));
+  return dugme;
+}
+
+function ilerlemeyiSakla(durum, kaydiKaldir = false) {
+  try {
+    if (kaydiKaldir) localStorage.removeItem(ilerlemeDeposu);
+    else if (bul('ilerleme-sakla').checked) localStorage.setItem(ilerlemeDeposu, ilerlemeYedekle(ilerlemeKayitlari));
+    return true;
+  } catch {
+    bildir(durum, 'Tarayıcı kaydı değiştirilemedi. Sayfadaki kayıtları JSON olarak indirebilirsin.');
+    return false;
+  }
+}
+
+function ilerlemeyiGuncelle(kayitlar, konu = deger('ilerleme-konu')) {
+  ilerlemeKayitlari = kayitlar;
+  ilerlemeKimlikleri = new Set(kayitlar.map(({ id }) => id));
+  ilerlemeGruplari = ilerlemeyiGrupla(kayitlar);
+  const secim = bul('ilerleme-konu');
+  secim.replaceChildren();
+  secenekleriDoldur('ilerleme-konu', [...ilerlemeGruplari].map(([anahtar, grup]) =>
+    [anahtar, grup.konu]).sort((a, b) => a[1].localeCompare(b[1], 'tr')));
+  if (ilerlemeGruplari.has(konu)) secim.value = konu;
+  bul('ilerleme-ozet').hidden = !kayitlar.length;
+  for (const id of ['ilerleme-yedek', 'ilerleme-markdown', 'ilerleme-yazdir', 'ilerleme-sil']) {
+    bul(id).disabled = !kayitlar.length && !(id === 'ilerleme-sil' && bul('ilerleme-sakla').checked);
+  }
+  for (const dugme of document.querySelectorAll('[data-ilerleme-kimligi]')) {
+    dugme.disabled = ilerlemeKimlikleri.has(dugme.dataset.ilerlemeKimligi);
+  }
+  ilerlemeKonusuGoster();
+}
+
+function ilerlemeyeEkle(kayit, durum) {
+  try {
+    const aday = ilerlemeBirlestir(ilerlemeKayitlari, [kayit]);
+    ilerlemeYedekle(aday);
+    ilerlemeyiGuncelle(aday, ilerlemeAnahtari(kayit.konu));
+    if (ilerlemeyiSakla(durum)) bildir(durum, 'Oturum ilerlemeye eklendi.');
+    return true;
+  } catch (hata) {
+    bildir(durum, hata.message);
+    return false;
+  }
+}
+
+function ilerlemeTablosu(baslik, sutunlar, satirlar) {
+  const tablo = oge('table');
+  tablo.className = 'ilerleme-tablosu';
+  const bas = oge('tr');
+  for (const metin of sutunlar) {
+    const hucre = oge('th', metin);
+    hucre.scope = 'col';
+    bas.append(hucre);
+  }
+  const thead = oge('thead');
+  thead.append(bas);
+  const govde = oge('tbody');
+  for (const [ad, ...degerler] of satirlar) {
+    const satir = oge('tr');
+    const hucre = oge('th', ad);
+    hucre.scope = 'row';
+    satir.append(hucre, ...degerler.map(metin => oge('td', metin)));
+    govde.append(satir);
+  }
+  tablo.append(oge('caption', baslik), thead, govde);
+  return tablo;
+}
+
+function svgOge(ad, nitelikler, metin) {
+  const eleman = document.createElementNS('http://www.w3.org/2000/svg', ad);
+  for (const [anahtar, deger] of Object.entries(nitelikler)) eleman.setAttribute(anahtar, deger);
+  if (metin !== undefined) eleman.textContent = metin;
+  return eleman;
+}
+
+function skorGrafigi(puanliKayitlar) {
+  const grafik = svgOge('svg', { viewBox: '0 0 480 128', 'aria-hidden': 'true', class: 'ilerleme-grafik' });
+  for (const puan of [100, 50, 0]) {
+    const y = 12 + 104 * (100 - puan) / 100;
+    grafik.append(svgOge('line', { x1: 40, x2: 470, y1: y, y2: y, class: 'grafik-izgara' }),
+      svgOge('text', { x: 32, y: y + 4, 'text-anchor': 'end' }, puan));
+  }
+  const noktalar = new Map();
+  puanliKayitlar.forEach(({ kaynak, skor }, i) => {
+    if (!noktalar.has(kaynak)) noktalar.set(kaynak, []);
+    noktalar.get(kaynak).push([puanliKayitlar.length === 1 ? 255 : 40 + 430 * i / (puanliKayitlar.length - 1),
+      12 + 104 * (100 - skor) / 100]);
+  });
+  const aciklama = oge('ul');
+  aciklama.className = 'grafik-aciklama';
+  for (const [kaynak, seri] of noktalar) {
+    const grup = svgOge('g', { class: `grafik-${kaynak}` });
+    grup.append(svgOge('polyline', { points: seri.map(nokta => nokta.join(',')).join(' ') }));
+    for (const [cx, cy] of seri) grup.append(svgOge('circle', { cx, cy, r: 3 }));
+    grafik.append(grup);
+    const kalem = oge('li', ilerlemeKaynaklari[kaynak]);
+    kalem.className = `grafik-${kaynak}`;
+    aciklama.append(kalem);
+  }
+  return [grafik, aciklama];
+}
+
+function kavramTabloSatiri({ ad, yanlis, gorulme, egilim, oncelik }) {
+  return [ad, `${yanlis}/${gorulme}`, egilim, oncelik];
+}
+
+function siraliKavramTablosu(kavramlar) {
+  const secim = oge('select');
+  const siralamalar = [
+    ['Tekrar önceliği', null],
+    ['Yanlış oranı', (a, b) => b.yanlis / b.gorulme - a.yanlis / a.gorulme],
+    ['Kavram adı', (a, b) => a.ad.localeCompare(b.ad, 'tr')],
+  ];
+  for (const [ad] of siralamalar) secim.append(oge('option', ad));
+  const etiket = oge('label', 'Kavramları sırala');
+  etiket.append(secim);
+  const sonuc = oge('div');
+  const goster = () => {
+    const karsilastir = siralamalar[secim.selectedIndex][1];
+    const sirali = karsilastir ? [...kavramlar].sort(karsilastir) : kavramlar;
+    sonuc.replaceChildren(ilerlemeTablosu('Alt kavramlar', ['Kavram', 'Yanlış / görülme', 'Eğilim', 'Öncelik'],
+      sirali.map(kavramTabloSatiri)));
+  };
+  secim.addEventListener('change', goster);
+  goster();
+  return [etiket, sonuc];
+}
+
+function ilerlemeTarihi(tarih) {
+  return new Date(tarih).toLocaleString('tr', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+function ilerlemeKonusuGoster() {
+  const bolum = bul('ilerleme-konu-ozeti');
+  const grup = ilerlemeGruplari.get(deger('ilerleme-konu'));
+  bolum.replaceChildren();
+  if (!grup) return;
+  const { konu, kayitlar } = grup;
+  const puanli = kayitlar.filter(({ skor }) => skor !== null);
+  const kavramlar = kavramOzeti(kayitlar);
+  bolum.append(oge('h3', 'Skor eğilimi'));
+  if (puanli.length) bolum.append(...skorGrafigi(puanli));
+  else bolum.append(oge('p', 'Bu konuda henüz puanlı oturum yok.'));
+  bolum.append(ilerlemeTablosu('Oturum kayıtları', ['Tarih', 'Kaynak', 'Puan / 100'],
+    [...kayitlar].reverse().map(({ tarih, kaynak, skor }) =>
+      [ilerlemeTarihi(tarih), ilerlemeKaynaklari[kaynak], skor ?? '—'])));
+  const adimlar = [...kayitlar].reverse().filter(({ sonrakiAdim }) => sonrakiAdim);
+  if (adimlar.length) {
+    const gecmis = oge('details');
+    gecmis.append(oge('summary', 'Claude’un önerdiği adımlar'), liste('ul',
+      adimlar.map(({ tarih, sonrakiAdim }) => `${ilerlemeTarihi(tarih)} · ${sonrakiAdim}`)));
+    bolum.append(gecmis);
+  }
+  if (!kavramlar.length) return;
+  bolum.append(...siraliKavramTablosu(kavramlar));
+  const girdi = oturumGirdisi();
+  const planlar = tekrarPlani(kayitlar, girdi);
+  if (!planlar.length) return;
+  bolum.append(oge('h3', 'Sonraki oturumda tekrar et'));
+  for (const { konu: kavram, sorular, feynman } of planlar) {
+    const kart = oge('details');
+    kart.append(oge('summary', kavram), oge('h4', 'Kendine sor'), liste('ul', sorular),
+      oge('h4', 'Feynman adımları'), liste('ol', feynman));
+    bolum.append(kart);
+  }
+  const dugme = oge('button', 'Bu kavramlarla Claude’da aç');
+  dugme.type = 'button';
+  dugme.addEventListener('click', () => {
+    const ayarlar = oturumGirdisi();
+    const ayniKonu = ilerlemeAnahtari(ayarlar.konu) === ilerlemeAnahtari(konu);
+    const girdi = {
+      ...ayarlar, konu, hedef: 'kavram',
+      alan: ayniKonu ? ayarlar.alan : '', not: ayniKonu ? ayarlar.not : '',
+      odakKavramlari: planlar.map(plan => plan.konu),
+    };
+    try {
+      sekmeAc(bul('sekme-oturum'));
+      claudeOturumuAc(girdi);
+      raporBaglaminiAyarla({ konu, not: girdi.not });
+    } catch (hata) {
+      bildir('oturum-durum', hata.message);
+    }
+  });
+  const eylemler = oge('div');
+  eylemler.className = 'eylemler';
+  eylemler.append(dugme);
+  bolum.append(eylemler);
+}
+
+bul('ilerleme-konu').addEventListener('change', ilerlemeKonusuGoster);
+bul('ilerleme-form').addEventListener('submit', olay => {
+  olay.preventDefault();
+  try {
+    const veri = ozDegerlendirmeVerisi(deger('ilerleme-oz-konu'), deger('ilerleme-oz-skor'), deger('ilerleme-oz-kavramlar'));
+    if (ilerlemeyeEkle(ilerlemeAdayi(veri), 'ilerleme-durum')) olay.currentTarget.reset();
+  } catch (hata) {
+    bildir('ilerleme-durum', hata.message);
+  }
+});
+
+bul('ilerleme-sakla').addEventListener('change', olay => {
+  const sakla = olay.currentTarget.checked;
+  if (ilerlemeyiSakla('ilerleme-durum', !sakla)) {
+    bildir('ilerleme-durum', sakla ? 'İlerleme bu tarayıcıda saklanıyor.' : 'Tarayıcıdaki ilerleme kaydı kaldırıldı.');
+  } else {
+    olay.currentTarget.checked = !sakla;
+  }
+  bul('ilerleme-sil').disabled = !ilerlemeKayitlari.length && !olay.currentTarget.checked;
+});
+
+bul('ilerleme-sil').addEventListener('click', () => {
+  ilerlemeYuklemeIstegi++;
+  if (!ilerlemeyiSakla('ilerleme-durum', true)) return;
+  bul('ilerleme-sakla').checked = false;
+  ilerlemeyiGuncelle([]);
+  bildir('ilerleme-durum', 'İlerleme kayıtları silindi.');
+});
+
+bul('ilerleme-yedek').addEventListener('click', () =>
+  dosyaIndir(ilerlemeYedekle(ilerlemeKayitlari), 'application/json', 'konu-ilerlemesi.json'));
+bul('ilerleme-markdown').addEventListener('click', () =>
+  dosyaIndir(ilerlemeMarkdown(ilerlemeGruplari, ilerlemeTarihi), 'text/markdown;charset=utf-8', 'konu-ilerlemesi.md'));
+bul('ilerleme-yazdir').addEventListener('click', () => {
+  const rapor = bul('ilerleme-yazili-rapor');
+  rapor.replaceChildren(oge('h1', 'Konu ilerlemesi'));
+  for (const { konu, kayitlar } of ilerlemeGruplari.values()) {
+    const satirlar = kayitlar.map(({ tarih, kaynak, skor, kavramlar, sonrakiAdim }) => [
+      ilerlemeTarihi(tarih), ilerlemeKaynaklari[kaynak], skor ?? '—',
+      [...new Set(kavramlar.filter(({ yanlis }) => yanlis).map(({ ad }) => ad))].join(', ') || '—',
+      sonrakiAdim || '—',
+    ]);
+    rapor.append(oge('h2', konu), ilerlemeTablosu('Oturumlar',
+      ['Tarih', 'Kaynak', 'Puan / 100', 'Zorlanılan kavramlar', 'Sonraki adım'], satirlar));
+    const kavramlar = kavramOzeti(kayitlar);
+    if (kavramlar.length) {
+      rapor.append(ilerlemeTablosu('Alt kavramlar', ['Kavram', 'Yanlış / görülme', 'Eğilim', 'Öncelik'],
+        kavramlar.map(kavramTabloSatiri)));
+    }
+  }
+  document.body.classList.add('ilerleme-yazdiriliyor');
+  window.print();
+});
+window.addEventListener('afterprint', () => document.body.classList.remove('ilerleme-yazdiriliyor'));
+
+bul('ilerleme-yukle').addEventListener('change', async olay => {
+  const alan = olay.currentTarget;
+  const dosya = alan.files[0];
+  if (!dosya) return;
+  const istek = ++ilerlemeYuklemeIstegi;
+  alan.value = '';
+  try {
+    if (dosya.size > 3 * ilerlemeYedekSiniri) throw new Error('İlerleme yedeği boyut sınırını aşıyor.');
+    const metin = await dosya.text();
+    if (istek !== ilerlemeYuklemeIstegi) return;
+    const aday = ilerlemeBirlestir(ilerlemeKayitlari, ilerlemeYedegiOku(metin));
+    ilerlemeYedekle(aday);
+    const eklenen = aday.length - ilerlemeKayitlari.length;
+    ilerlemeyiGuncelle(aday);
+    if (ilerlemeyiSakla('ilerleme-durum')) bildir('ilerleme-durum', `Yedekten ${eklenen} yeni kayıt eklendi.`);
+  } catch (hata) {
+    if (istek === ilerlemeYuklemeIstegi) bildir('ilerleme-durum', hata.message);
+  }
+});
+
+try {
+  const yedek = localStorage.getItem(ilerlemeDeposu);
+  if (yedek !== null) {
+    bul('ilerleme-sakla').checked = true;
+    ilerlemeKayitlari = ilerlemeYedegiOku(yedek);
+  }
+} catch {
+  bildir('ilerleme-durum', 'Tarayıcıdaki ilerleme kaydı okunamadı.');
+}
+ilerlemeyiGuncelle(ilerlemeKayitlari);

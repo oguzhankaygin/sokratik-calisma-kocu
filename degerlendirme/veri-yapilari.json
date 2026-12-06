@@ -4,6 +4,7 @@
   "on": [
     {
       "soru": "Bir yığına sırayla A ve B ekleniyor. İlk çıkarılan hangisi?",
+      "kavram": "Yığın (LIFO)",
       "secenekler": [
         "A",
         "B",
@@ -14,6 +15,7 @@
     },
     {
       "soru": "Bir kuyruğa sırayla A ve B ekleniyor. İlk çıkarılan hangisi?",
+      "kavram": "Kuyruk (FIFO)",
       "secenekler": [
         "A",
         "B",
@@ -24,6 +26,7 @@
     },
     {
       "soru": "Sabit boyutlu bir dizide bilinen bir indeksteki öğeye erişim maliyeti nedir?",
+      "kavram": "Dizide indeksle erişim",
       "secenekler": [
         "O(n)",
         "O(log n)",
@@ -34,6 +37,7 @@
     },
     {
       "soru": "Tek yönlü bağlı listenin sonundaki öğeye, yalnızca baş düğüm biliniyorsa erişim maliyeti nedir?",
+      "kavram": "Bağlı listede gezinme",
       "secenekler": [
         "O(1)",
         "O(n)",
@@ -44,6 +48,7 @@
     },
     {
       "soru": "Metin düzenleyicide son işlemi geri almak için hangi yapı doğaldır?",
+      "kavram": "Yığın (LIFO)",
       "secenekler": [
         "Yığın",
         "Kuyruk",
@@ -54,6 +59,7 @@
     },
     {
       "soru": "Eşit öncelikteki baskı işleri geliş sırasıyla tamamlanacaksa hangi yapı uygundur?",
+      "kavram": "Kuyruk (FIFO)",
       "secenekler": [
         "Yığın",
         "Küme",
@@ -64,6 +70,7 @@
     },
     {
       "soru": "Tek yönlü listenin başına ekleme, baş düğüm biliniyorsa ne kadar sürer?",
+      "kavram": "Bağlı listenin başına ekleme",
       "secenekler": [
         "O(n)",
         "O(1)",
@@ -74,6 +81,7 @@
     },
     {
       "soru": "Bir dizinin başına eklerken mevcut n öğeyi sağa kaydırmak gerekirse maliyet nedir?",
+      "kavram": "Dizinin başına ekleme",
       "secenekler": [
         "O(n)",
         "O(1)",
@@ -84,6 +92,7 @@
     },
     {
       "soru": "Bir yığından çıkarma işlemi hangi ucu kullanır?",
+      "kavram": "Yığın (LIFO)",
       "secenekler": [
         "Herhangi bir konumu",
         "Tabanı",
@@ -94,6 +103,7 @@
     },
     {
       "soru": "Kuyrukta X ve Y bu sırayla bekliyor. X çıkıyor, Z ekleniyor. Sıradaki öğe hangisi?",
+      "kavram": "Kuyruk (FIFO)",
       "secenekler": [
         "Z",
         "Y",
@@ -106,6 +116,7 @@
   "son": [
     {
       "soru": "Bir yığına sırayla 1, 2 ve 3 ekleniyor. İlk çıkarılan hangisi?",
+      "kavram": "Yığın (LIFO)",
       "secenekler": [
         "1",
         "2",
@@ -116,6 +127,7 @@
     },
     {
       "soru": "Bir kuyruğa sırayla 3, 2 ve 1 ekleniyor. İlk çıkarılan hangisi?",
+      "kavram": "Kuyruk (FIFO)",
       "secenekler": [
         "3",
         "2",
@@ -126,6 +138,7 @@
     },
     {
       "soru": "Bellekte bitişik tutulan bir dizide 20. konuma doğrudan erişim ne kadar sürer?",
+      "kavram": "Dizide indeksle erişim",
       "secenekler": [
         "O(n)",
         "O(1)",
@@ -136,6 +149,7 @@
     },
     {
       "soru": "Tek yönlü bağlı listede yalnızca ilk düğüm biliniyor. Son düğüme ulaşmak için en kötü durumda kaç düğüm gezinilir?",
+      "kavram": "Bağlı listede gezinme",
       "secenekler": [
         "Sabit sayıda",
         "Yaklaşık log n",
@@ -146,6 +160,7 @@
     },
     {
       "soru": "En son açılan parantezi önce kapatmayı hangi yapı kolaylaştırır?",
+      "kavram": "Yığın (LIFO)",
       "secenekler": [
         "Yığın",
         "Kuyruk",
@@ -156,6 +171,7 @@
     },
     {
       "soru": "Destek istekleri geliş sırasıyla ele alınacaksa hangi yapı uygundur?",
+      "kavram": "Kuyruk (FIFO)",
       "secenekler": [
         "Yığın",
         "Kuyruk",
@@ -166,6 +182,7 @@
     },
     {
       "soru": "Bir tek yönlü bağlı listenin başı biliniyor. Başa düğüm eklemek için kaç bağlantı güncellemesi gerekir?",
+      "kavram": "Bağlı listenin başına ekleme",
       "secenekler": [
         "n kadar",
         "log n kadar",
@@ -176,6 +193,7 @@
     },
     {
       "soru": "Bir diziye sıfırıncı indeksten öğe eklenirken tüm mevcut öğeler kaydırılırsa işlem ne kadar sürer?",
+      "kavram": "Dizinin başına ekleme",
       "secenekler": [
         "O(1)",
         "O(n)",
@@ -186,6 +204,7 @@
     },
     {
       "soru": "Yığına yeni öğe eklendiğinde hangi konuma gelir?",
+      "kavram": "Yığın (LIFO)",
       "secenekler": [
         "Tepeye",
         "Tabana",
@@ -196,6 +215,7 @@
     },
     {
       "soru": "Kuyrukta K ve L bu sırayla bekliyor. K çıkıyor, M ekleniyor. Sıradaki öğe hangisi?",
+      "kavram": "Kuyruk (FIFO)",
       "secenekler": [
         "M",
         "K",

@@ -11,6 +11,7 @@ for (const [id, konu] of testKonulari) {
     const veri = JSON.parse(kaynak);
     assert.equal(veri.id, id);
     assert.equal(veri.konu, konu);
+    assert.ok(veri.on.every(({ kavram }, i) => kavram?.trim() && kavram === veri.son[i].kavram));
     assert.equal(new Set([...veri.on, ...veri.son].map(soru => soru.soru)).size, 20);
     for (const sorular of [veri.on, veri.son]) {
       assert.equal(sorular.length, 10);

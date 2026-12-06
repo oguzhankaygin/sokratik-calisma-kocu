@@ -25,6 +25,7 @@
         <button type="button" id="sekme-proje" role="tab" aria-selected="false" aria-controls="proje" tabindex="-1">Kalıcı kullanım</button>
         <button type="button" id="sekme-olcme" role="tab" aria-selected="false" aria-controls="olcme" tabindex="-1">Kendini sına</button>
         <button type="button" id="sekme-kod" role="tab" aria-selected="false" aria-controls="kod-mentoru" tabindex="-1">Kod mentörü</button>
+        <button type="button" id="sekme-ilerleme" role="tab" aria-selected="false" aria-controls="ilerleme" tabindex="-1">İlerleme</button>
       </div>
     </nav>
 
@@ -62,7 +63,8 @@
       <section id="plan" class="sonuc" tabindex="-1" hidden></section>
       <details>
         <summary>Claude’un yanıtını yapıştır</summary>
-        <p>Mini quizden sonra Claude’dan “JSON raporu” iste. Alıntılar, bu sayfadaki ders notuyla karşılaştırılır.</p>
+        <p>Mini quizden sonra Claude’dan “JSON raporu” iste. Alıntılar, bu sayfadaki ders notuyla karşılaştırılır. İlerlemeye kaydetmek için yukarıdaki konu alanını doldur.</p>
+        <p id="rapor-baglam" role="status" hidden></p>
         <form id="rapor-form">
           <label>JSON raporu <textarea id="rapor-metin" rows="5" maxlength="16000" required></textarea></label>
           <button type="submit">Raporu göster</button>
@@ -101,6 +103,8 @@
         <div id="sorular"></div>
         <button class="birincil" type="submit">Testi bitir</button>
       </form>
+      <div class="eylemler" id="test-ilerleme-eylemleri" hidden></div>
+      <button id="test-tekrar" type="button" hidden>Bu konuda yeni ön teste başla</button>
       <div id="aciklamalar" hidden></div>
     </section>
 
@@ -186,11 +190,52 @@
       </section>
     </section>
 
+    <section id="ilerleme" role="tabpanel" aria-labelledby="sekme-ilerleme" hidden>
+      <h2>Konu ilerlemesi</h2>
+      <p>Test sonucunu veya Claude raporunu tamamladıktan sonra ilerlemeye ekleyebilirsin.</p>
+      <details>
+        <summary>Öz değerlendirme ekle</summary>
+        <form id="ilerleme-form">
+          <div class="alanlar">
+            <label>Konu <input id="ilerleme-oz-konu" maxlength="180" required></label>
+            <label>Puan (0–100, isteğe bağlı)
+              <input id="ilerleme-oz-skor" type="number" min="0" max="100" step="1">
+            </label>
+            <label class="genis">Takıldığın kavramlar (isteğe bağlı)
+              <textarea id="ilerleme-oz-kavramlar" rows="3" maxlength="2420" aria-describedby="ilerleme-oz-yardim"></textarea>
+            </label>
+          </div>
+          <p id="ilerleme-oz-yardim">Her satıra bir kavram yaz.</p>
+          <button type="submit">İlerlemeye kaydet</button>
+        </form>
+      </details>
+      <p id="ilerleme-durum" class="durum" role="status"></p>
+      <div id="ilerleme-ozet" hidden>
+        <label>Kayıtlı konu <select id="ilerleme-konu"></select></label>
+        <div id="ilerleme-konu-ozeti"></div>
+      </div>
+      <details class="gunluk">
+        <summary>İlerleme verilerini yönet</summary>
+        <label class="onay"><input id="ilerleme-sakla" type="checkbox"> İlerlememi bu tarayıcıda sakla</label>
+        <p>Saklamayı açana kadar kayıtlar yalnızca bu sayfa açıkken tutulur.</p>
+        <div class="eylemler">
+          <button id="ilerleme-yedek" type="button">JSON yedeği indir</button>
+          <button id="ilerleme-markdown" type="button">Markdown indir</button>
+          <button id="ilerleme-yazdir" type="button">Raporu yazdır</button>
+          <button id="ilerleme-sil" type="button">İlerlemeyi sil</button>
+        </div>
+        <label class="yedek-alani">JSON yedeği ekle
+          <input id="ilerleme-yukle" type="file" accept=".json,application/json">
+        </label>
+      </details>
+    </section>
+
     <footer>
-      <p>Bu sayfa girdilerini sunucuya göndermez. Metni Claude’a yapıştırdığında Claude ile paylaşırsın. Skorlar ve öğrenme günlüğü yalnızca izin verirsen tarayıcıya kaydedilir.</p>
+      <p>Bu sayfa girdilerini sunucuya göndermez. Metni Claude’a yapıştırdığında Claude ile paylaşırsın. Skorlar, ilerleme ve öğrenme günlüğü yalnızca izin verirsen tarayıcıya kaydedilir.</p>
       <p><a href="https://oguzhankaygin.github.io/ders-yz-rehberi/">Ders Bazlı Yapay Zekâ Rehberi</a> · <a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a></p>
     </footer>
     <noscript>Çalışma araçlarını kullanmak için JavaScript’i etkinleştir.</noscript>
   </main>
+  <article id="ilerleme-yazili-rapor"></article>
 </body>
 </html>

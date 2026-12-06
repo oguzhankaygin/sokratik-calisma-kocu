@@ -31,10 +31,31 @@ export function* jsonAdaylari(metin) {
   }
 }
 
+export function alintiNormali(metin) {
+  return metin.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[‐‑‒–—―−]/g, '-')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function kirp(metin, sinir) {
+  return Array.from(metin.trim()).slice(0, sinir).join('');
+}
+
+function alintiEslesir(alinti, not) {
+  const parcalar = alintiNormali(alinti).split(/\.{3}|…/).map(parca => parca.trim()).filter(Boolean);
+  let konum = 0;
+  for (const parca of parcalar) {
+    const bas = not.indexOf(parca, konum);
+    if (bas === -1) return false;
+    konum = bas + parca.length;
+  }
+  return parcalar.length > 0;
+}
+
 export function raporOku(metin, dersNotu = '') {
   if (typeof metin !== 'string' || metin.length > 16000) {
     throw new Error('JSON raporu en fazla 16.000 karakter olabilir.');
   }
+  const not = alintiNormali(dersNotu.slice(0, 12000));
   for (const aday of jsonAdaylari(metin)) {
     let veri;
     try {
@@ -43,16 +64,32 @@ export function raporOku(metin, dersNotu = '') {
       continue;
     }
     if (!veri || typeof veri.ozet !== 'string' || !veri.ozet.trim() ||
-        typeof veri.sonraki_adim !== 'string' || !veri.sonraki_adim.trim() ||
-        !Array.isArray(veri.alintilar) || !veri.alintilar.every(alinti => typeof alinti === 'string')) continue;
+        typeof veri.sonraki_adim !== 'string' || !veri.sonraki_adim.trim()) continue;
 
-    const alintilar = [...new Set(veri.alintilar.filter(alinti => alinti.trim()))];
-    const dogrulanan = alintilar.filter(alinti => dersNotu.includes(alinti));
+    const alintilar = [];
+    const zayifNoktalar = [];
+    let atilan = [veri.alintilar, veri.zayif_noktalar].filter(dizi => dizi !== undefined && !Array.isArray(dizi)).length;
+    for (const alinti of Array.isArray(veri.alintilar) ? new Set(veri.alintilar) : []) {
+      if (alintilar.length === 3 || typeof alinti !== 'string' || !alintiEslesir(alinti, not)) atilan++;
+      else alintilar.push(kirp(alinti, 240));
+    }
+    const gorulen = new Set();
+    for (const oge of (Array.isArray(veri.zayif_noktalar) ? veri.zayif_noktalar : [])) {
+      const { kavram, alinti } = oge ?? {};
+      const ad = typeof kavram === 'string' ? kirp(kavram, 60) : '';
+      const anahtar = ad.toLocaleLowerCase('tr');
+      if (!ad || gorulen.has(anahtar) || zayifNoktalar.length === 3 ||
+          typeof alinti !== 'string' || !alintiEslesir(alinti, not)) {
+        atilan++;
+      } else {
+        gorulen.add(anahtar);
+        zayifNoktalar.push({ ad, alinti: kirp(alinti, 240) });
+      }
+    }
     return {
-      ozet: Array.from(veri.ozet.trim()).slice(0, 1200).join(''),
-      sonrakiAdim: Array.from(veri.sonraki_adim.trim()).slice(0, 600).join(''),
-      alintilar: dogrulanan.slice(0, 3).map(alinti => Array.from(alinti).slice(0, 240).join('')),
-      dogrulanmayan: alintilar.length - dogrulanan.length,
+      ozet: kirp(veri.ozet, 1200),
+      sonrakiAdim: kirp(veri.sonraki_adim, 600),
+      alintilar, zayifNoktalar, atilan,
     };
   }
   throw new Error('Geçerli bir rapor bulunamadı. Claude’dan “JSON raporu” iste ve yanıtı buraya yapıştır.');
