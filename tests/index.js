@@ -6,3 +6,5 @@ import './manifest.js';
 import './kod.js';
 import './gunluk.js';
 import './ilerleme.js';
+
+import './kayit.js';

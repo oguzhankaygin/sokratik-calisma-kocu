@@ -1,3 +1,4 @@
+import { kayitSiniri, kayitSeviyeleri, soruKagidi, cevapKarsilastir, kayitMarkdown, kayitPromptUret } from './lib/kayit.js';
 import { hedefler, seviyeler, sureler, planUret, promptUret, projeTalimatlari } from './lib/koc.js';
 import { sablonlar } from './lib/sablonlar.js';
 import { raporOku } from './lib/rapor.js';
@@ -882,3 +883,223 @@ try {
   bildir('ilerleme-durum', 'Tarayıcıdaki ilerleme kaydı okunamadı.');
 }
 ilerlemeyiGuncelle(ilerlemeKayitlari);
+
+const kayitDeposu = 'sokratik-koc-kayit-v1';
+const ornekKayit = `[00:01] Hoca: Isı yalıtımı, sıcaklık farkından doğan ısı geçişini yavaşlatmak demektir.
+00:00:09 Öğretmen: Bir termosun amacı içeceğin sıcaklığını daha uzun süre korumaktır.
+00:21 - Hoca: Metal kaşık çorbada hızla ısınır çünkü metal ısıyı iyi iletir.
+[00:30] Speaker 1: Metal ile ahşap arasındaki fark ısı iletim hızıdır.
+[00:42] Hoca: Örneğin, fırın eldivenindeki kumaş ısı geçişini yavaşlatır.
+[00:51] Hoca: Önce kapların sıcaklığını ölç, sonra aynı süre boyunca ne kadar soğuduklarını karşılaştır.
+[01:05] Öğretmen: Isı yalıtımı olan kap, aynı koşullarda sıcaklığını daha uzun süre korur.`;
+let kayitOturumu;
+let kayitDosyaIstegi = 0;
+
+function kayitSecimleri() {
+  return { seviye: deger('kayit-seviye'), adet: Number(deger('kayit-adet')) };
+}
+
+function kayitOturumuHazirla(metin, secimler, cevaplar = []) {
+  const sorular = soruKagidi(metin, secimler);
+  if (!sorular.length) {
+    throw new Error('Soru oluşturmak için yeterli içerik bulunamadı. Bir kavramı, örneği veya nedenini açıklayan bir ders notu ekle.');
+  }
+  return {
+    metin, ...secimler, sorular,
+    cevaplar: sorular.map((_, i) => typeof cevaplar[i] === 'string' ? cevaplar[i].slice(0, 4000) : ''),
+  };
+}
+
+function kaydiSakla() {
+  try {
+    if (!bul('kayit-sakla').checked) localStorage.removeItem(kayitDeposu);
+    else if (kayitOturumu) {
+      const { metin, seviye, adet, cevaplar } = kayitOturumu;
+      localStorage.setItem(kayitDeposu, JSON.stringify({ metin, seviye, adet, cevaplar }));
+    }
+    return true;
+  } catch {
+    bildir('kayit-durum', 'Tarayıcı kaydı değiştirilemedi. Soru kağıdını bu sayfada kullanabilirsin.');
+    return false;
+  }
+}
+
+function kayitIlerlemesiniGoster() {
+  const cevaplanan = kayitOturumu.cevaplar.filter(cevap => cevap.trim()).length;
+  const durum = `${kayitOturumu.sorular.length} sorudan ${cevaplanan} tanesi cevaplandı.`;
+  if (bul('kayit-ilerleme').textContent !== durum) bildir('kayit-ilerleme', durum);
+}
+
+function kayitSorulariniGoster() {
+  const { sorular, cevaplar } = kayitOturumu;
+  const maddeler = sorular.map(({ id, soru, ipucu, kaynakCumle }, i) => {
+    const madde = oge('li');
+    const baslik = oge('h4', soru);
+    baslik.id = `kayit-${id}`;
+    const etiket = oge('label', 'Cevabın');
+    etiket.id = `kayit-cevap-${id}`;
+    const cevap = oge('textarea');
+    cevap.setAttribute('aria-labelledby', `${baslik.id} ${etiket.id}`);
+    cevap.rows = 3;
+    cevap.maxLength = 4000;
+    cevap.value = cevaplar[i];
+    etiket.append(cevap);
+
+    const eylemler = oge('div');
+    eylemler.className = 'eylemler';
+    const ipucuDugmesi = oge('button', 'İpucu');
+    ipucuDugmesi.type = 'button';
+    const karsilastir = oge('button', 'Kaynakla karşılaştır');
+    karsilastir.type = 'button';
+    eylemler.append(ipucuDugmesi, karsilastir);
+
+    const ipucuAlani = oge('ol');
+    ipucuAlani.setAttribute('aria-live', 'polite');
+    ipucuAlani.hidden = true;
+    let ipucuAdimi = 0;
+    ipucuDugmesi.addEventListener('click', () => {
+      ipucuAlani.hidden = false;
+      ipucuAlani.append(oge('li', ipucu[ipucuAdimi++]));
+      ipucuDugmesi.textContent = ipucuAdimi === ipucu.length ? 'İpuçları gösterildi' : 'Anahtar sözcük ipucu';
+      if (ipucuAdimi === ipucu.length) ipucuDugmesi.disabled = true;
+    });
+
+    const durum = oge('p');
+    durum.className = 'durum';
+    durum.setAttribute('role', 'status');
+    const geriBildirim = oge('div');
+    geriBildirim.className = 'sonuc';
+    geriBildirim.hidden = true;
+    geriBildirim.tabIndex = -1;
+    cevap.addEventListener('input', () => {
+      cevaplar[i] = cevap.value;
+      geriBildirim.hidden = true;
+      durum.textContent = '';
+      kayitIlerlemesiniGoster();
+      if (bul('kayit-sakla').checked) kaydiSakla();
+    });
+    karsilastir.addEventListener('click', () => {
+      if (!cevap.value.trim()) {
+        durum.textContent = 'Kaynağı açmadan önce kendi cevabını yaz.';
+        cevap.focus();
+        return;
+      }
+      const { deginilen, atlanan, uyari } = cevapKarsilastir(cevap.value, kaynakCumle);
+      geriBildirim.replaceChildren(oge('h5', 'Kaynak parçası'), oge('blockquote', kaynakCumle),
+        oge('p', `Değindiklerin · ${deginilen.join(', ') || 'Eşleşme bulunamadı'}`),
+        oge('p', `Atladıkların · ${atlanan.join(', ') || 'Tüm terimlere değindin'}`),
+        ...(uyari ? [oge('p', uyari)] : []));
+      geriBildirim.hidden = false;
+      geriBildirim.focus();
+    });
+    madde.append(baslik, etiket, eylemler, ipucuAlani, durum, geriBildirim);
+    return madde;
+  });
+  bul('kayit-sorular').replaceChildren(...maddeler);
+  bul('kayit-sonuc').hidden = false;
+  bul('kayit-prompt-kutu').hidden = true;
+  bul('kayit-prompt').value = '';
+  bildir('kayit-prompt-durum', '');
+  kayitIlerlemesiniGoster();
+}
+
+bul('kayit-form').addEventListener('submit', olay => {
+  olay.preventDefault();
+  kayitDosyaIstegi++;
+  try {
+    const metin = deger('kayit-metin');
+    const secimler = kayitSecimleri();
+    const onceki = kayitOturumu;
+    const ayni = onceki?.metin === metin && onceki.seviye === secimler.seviye && onceki.adet === secimler.adet;
+    kayitOturumu = kayitOturumuHazirla(metin, secimler, ayni ? onceki.cevaplar : []);
+    kayitSorulariniGoster();
+    const sayi = kayitOturumu.sorular.length;
+    if (kaydiSakla()) bildir('kayit-durum', sayi < secimler.adet
+      ? `Bu nottan ${sayi} farklı soru üretilebildi.` : '');
+    bul('kayit-baslik').focus();
+  } catch (hata) {
+    bildir('kayit-durum', hata.message);
+  }
+});
+bul('kayit-sakla').addEventListener('change', olay => {
+  const alan = olay.currentTarget;
+  if (kaydiSakla()) bildir('kayit-durum', alan.checked
+    ? 'Soru kağıdı ve cevaplar bu tarayıcıya kaydediliyor.' : 'Tarayıcıdaki soru kağıdı kaydı kaldırıldı.');
+  else alan.checked = !alan.checked;
+});
+bul('kayit-form').addEventListener('input', olay => {
+  if (olay.target.id === 'kayit-dosya') return;
+  kayitDosyaIstegi++;
+  if (kayitOturumu && !bul('kayit-sonuc').hidden) bildir('kayit-durum', 'Değişiklikleri uygulamak için yeni soru kağıdı oluştur.');
+});
+bul('kayit-ornek').addEventListener('click', () => {
+  kayitDosyaIstegi++;
+  bul('kayit-metin').value = ornekKayit;
+  bildir('kayit-durum', 'Kurgusal ısı yalıtımı kaydı yüklendi.');
+  bul('kayit-metin').focus();
+});
+bul('kayit-dosya').addEventListener('change', async olay => {
+  const alan = olay.currentTarget;
+  const dosya = alan.files[0];
+  if (!dosya) return;
+  const istek = ++kayitDosyaIstegi;
+  alan.value = '';
+  try {
+    if (!/\.(?:txt|vtt|srt)$/iu.test(dosya.name)) throw new Error('.txt, .vtt veya .srt dosyası seç.');
+    if (dosya.size > kayitSiniri * 4) throw new Error('Dosya boyut sınırını aşıyor.');
+    const metin = await dosya.text();
+    if (istek !== kayitDosyaIstegi) return;
+    if (metin.length > kayitSiniri) throw new Error('Kayıt en fazla 100.000 karakter olabilir.');
+    bul('kayit-metin').value = metin;
+    bildir('kayit-durum', 'Dosya yüklendi. Soru kağıdı oluşturabilirsin.');
+  } catch (hata) {
+    if (istek === kayitDosyaIstegi) bildir('kayit-durum', hata.message);
+  }
+});
+
+bul('kayit-indir').addEventListener('click', () => dosyaIndir(kayitMarkdown(kayitOturumu.sorular),
+  'text/markdown;charset=utf-8', 'kayittan-soru-kagidi.md'));
+bul('kayit-yazdir').addEventListener('click', () => {
+  const { sorular } = kayitOturumu;
+  const sorularListesi = oge('ol');
+  for (const { soru } of sorular) {
+    const madde = oge('li');
+    const bosluk = oge('div');
+    bosluk.className = 'kayit-cevap-boslugu';
+    madde.append(oge('p', soru), bosluk);
+    sorularListesi.append(madde);
+  }
+  bul('kayit-yazili-kagit').replaceChildren(oge('h1', 'Kayıttan soru kağıdı'), sorularListesi,
+    oge('h2', 'Cevap anahtarı'), liste('ol', sorular.map(({ kaynakCumle }) => kaynakCumle)));
+  document.body.classList.add('kayit-yazdiriliyor');
+  window.print();
+});
+window.addEventListener('afterprint', () => document.body.classList.remove('kayit-yazdiriliyor'));
+
+function kayitPromptKopyala() {
+  return panoyaKopyala('kayit-prompt', 'kayit-prompt-durum', 'İstem kopyalandı. Claude sohbetine yapıştır.',
+    'İstemi seçip elle kopyalayabilirsin.');
+}
+bul('kayit-kopyala').addEventListener('click', kayitPromptKopyala);
+bul('kayit-claude').addEventListener('click', () => {
+  bul('kayit-prompt').value = kayitPromptUret(kayitOturumu.sorular, kayitOturumu.seviye);
+  bul('kayit-prompt-kutu').hidden = false;
+  void kayitPromptKopyala();
+  window.open('https://claude.ai/new', '_blank', 'noopener,noreferrer');
+});
+
+try {
+  const kayitli = localStorage.getItem(kayitDeposu);
+  if (kayitli !== null) {
+    const { metin, seviye, adet, cevaplar } = JSON.parse(kayitli);
+    if (!kayitSeviyeleri.includes(seviye) || !Array.isArray(cevaplar)) throw new Error();
+    kayitOturumu = kayitOturumuHazirla(metin, { seviye, adet }, cevaplar);
+    bul('kayit-metin').value = metin;
+    bul('kayit-seviye').value = seviye;
+    bul('kayit-adet').value = adet;
+    bul('kayit-sakla').checked = true;
+    kayitSorulariniGoster();
+  }
+} catch {
+  bildir('kayit-durum', 'Tarayıcıdaki soru kağıdı kaydı okunamadı.');
+}

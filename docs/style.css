@@ -175,3 +175,27 @@ input, select, textarea, button { font-size: max(1rem, 16px); }
   #ilerleme-yazili-rapor thead { background: #eee; }
   #ilerleme-yazili-rapor :is(th, td) { border-color: #777; }
 }
+
+#kayit-dosya { min-width: 0; }
+#kayit-sorular, #kayit-sorular ol { padding-inline-start: 1.5rem; }
+#kayit-sorular > li + li { border-top: 1px solid var(--cizgi); margin-top: 1.25rem; }
+#kayit-sorular h4 { overflow-wrap: anywhere; margin-block: 1rem .6rem; }
+#kayit-sorular blockquote { margin-inline: 0; }
+#kayit-yazili-kagit { display: none; }
+@media print {
+  .kayit-yazdiriliyor main { display: none; }
+  .kayit-yazdiriliyor #kayit-yazili-kagit {
+    display: block;
+    color: #000;
+    background: #fff;
+    font: 11pt/1.45 system-ui, sans-serif;
+  }
+  #kayit-yazili-kagit h1 { font-size: 20pt; }
+  #kayit-yazili-kagit h2 { break-before: page; }
+  #kayit-yazili-kagit li { break-inside: avoid; }
+  .kayit-cevap-boslugu {
+    height: 2.5rem;
+    border-block: 1px solid;
+    margin-block: 1.25rem;
+  }
+}

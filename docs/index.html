@@ -25,6 +25,7 @@
         <button type="button" id="sekme-proje" role="tab" aria-selected="false" aria-controls="proje" tabindex="-1">Kalıcı kullanım</button>
         <button type="button" id="sekme-olcme" role="tab" aria-selected="false" aria-controls="olcme" tabindex="-1">Kendini sına</button>
         <button type="button" id="sekme-kod" role="tab" aria-selected="false" aria-controls="kod-mentoru" tabindex="-1">Kod mentörü</button>
+        <button type="button" id="sekme-kayit" role="tab" aria-selected="false" aria-controls="kayit" tabindex="-1">Kayıttan soru</button>
         <button type="button" id="sekme-ilerleme" role="tab" aria-selected="false" aria-controls="ilerleme" tabindex="-1">İlerleme</button>
       </div>
     </nav>
@@ -190,6 +191,57 @@
       </section>
     </section>
 
+    <section id="kayit" role="tabpanel" aria-labelledby="sekme-kayit" hidden>
+      <h2>Kayıttan soru</h2>
+      <p class="yonerge">Ders notunu veya transkripti soru kağıdına dönüştür. Önce kendi cevabını yaz, ardından kaynakla karşılaştır.</p>
+      <form id="kayit-form">
+        <div class="alanlar">
+          <label class="genis">Transkript veya ders notu
+            <textarea id="kayit-metin" rows="8" maxlength="100000" required></textarea>
+          </label>
+          <label class="genis">Dosya seç (.txt, .vtt, .srt)
+            <input id="kayit-dosya" type="file" accept=".txt,.vtt,.srt">
+          </label>
+          <label>Seviye
+            <select id="kayit-seviye">
+              <option value="giris">Giriş</option>
+              <option value="orta" selected>Orta</option>
+              <option value="ileri">İleri</option>
+            </select>
+          </label>
+          <label>Soru sayısı
+            <input id="kayit-adet" type="number" min="1" max="20" value="6" required>
+          </label>
+        </div>
+        <div class="eylemler">
+          <button type="submit" class="birincil">Soru kağıdı oluştur</button>
+          <button type="button" id="kayit-ornek">Örnek kayıt</button>
+        </div>
+      </form>
+      <label class="onay"><input id="kayit-sakla" type="checkbox"> Soru kağıdımı ve cevaplarımı bu tarayıcıda sakla</label>
+      <p id="kayit-durum" class="durum" role="status"></p>
+      <div id="kayit-sonuc" hidden>
+        <h3 id="kayit-baslik" tabindex="-1">Soru kağıdı</h3>
+        <p id="kayit-ilerleme" class="durum" role="status"></p>
+        <ol id="kayit-sorular"></ol>
+        <div class="eylemler">
+          <button type="button" id="kayit-yazdir">Soru kağıdını yazdır</button>
+          <button type="button" id="kayit-indir">Markdown indir (.md)</button>
+          <button type="button" id="kayit-claude">Claude’da aç</button>
+        </div>
+        <div id="kayit-prompt-kutu" class="sonuc" hidden>
+          <label>Sokratik istem
+            <textarea id="kayit-prompt" readonly rows="6"></textarea>
+          </label>
+          <div class="eylemler">
+            <button type="button" id="kayit-kopyala">İstemi kopyala</button>
+            <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude sekmesini aç</a>
+          </div>
+          <p id="kayit-prompt-durum" class="durum" role="status"></p>
+        </div>
+      </div>
+    </section>
+
     <section id="ilerleme" role="tabpanel" aria-labelledby="sekme-ilerleme" hidden>
       <h2>Konu ilerlemesi</h2>
       <p>Test sonucunu veya Claude raporunu tamamladıktan sonra ilerlemeye ekleyebilirsin.</p>
@@ -237,5 +289,6 @@
     <noscript>Çalışma araçlarını kullanmak için JavaScript’i etkinleştir.</noscript>
   </main>
   <article id="ilerleme-yazili-rapor"></article>
+  <article id="kayit-yazili-kagit"></article>
 </body>
 </html>

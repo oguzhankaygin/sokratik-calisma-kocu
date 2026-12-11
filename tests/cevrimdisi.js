@@ -27,7 +27,7 @@ test('Service Worker çevrimdışıyken depo alt yolundaki tüm varlıkları ön
       addEventListener: (ad, islev) => { dinleyiciler[ad] = islev; },
     },
     caches: { open: async anahtar => {
-      assert.equal(anahtar, 'sokratik-koc:/sokratik-calisma-kocu/:v5');
+      assert.equal(anahtar, 'sokratik-koc:/sokratik-calisma-kocu/:v6');
       return depo;
     } },
     Response: { error: () => 'hata' },
@@ -39,7 +39,7 @@ test('Service Worker çevrimdışıyken depo alt yolundaki tüm varlıkları ön
   await new Promise(resolve => dinleyiciler.install({ waitUntil: resolve }));
 
   for (const yol of ['', 'index.html', 'app.js', 'style.css', 'lib/koc.js',
-    'lib/sablonlar.js', 'lib/rapor.js', 'lib/olcme.js', 'lib/kod.js', 'lib/gunluk.js', 'lib/ilerleme.js', 'degerlendirme/turev.json',
+    'lib/sablonlar.js', 'lib/rapor.js', 'lib/olcme.js', 'lib/kod.js', 'lib/gunluk.js', 'lib/ilerleme.js', 'lib/kayit.js', 'degerlendirme/turev.json',
     'degerlendirme/veri-yapilari.json']) {
     const url = kok + yol;
     const modu = yol === 'index.html' || yol === '' ? 'navigate' : 'same-origin';

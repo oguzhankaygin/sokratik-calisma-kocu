@@ -38,6 +38,16 @@ Dil, problem tanımı, kendi kodun, denemen ve ipucu seviyesi oturumu başlatmak
 
 Çevrimdışı kontrol kodu çalıştırmadan basit belirteç kurallarıyla olası sorunları işaretler. Karmaşık kapsamları ve dil yapılarını tam çözümlemez. Claude raporundaki kod gizleme sezgiseldir. Günlükte kaynak kod, hata mesajı veya sohbet metni yerine öğrenme notları ve kavram durumları saklanır. Daha düşük ipucu ortalamasını benzer güçlükteki görevlerde bağımsızlık göstergesi olarak yorumla. [Kod mentörü deneme protokolü](degerlendirme/README.md#kod-mentörü-deneme-protokolü)
 
+## Kayıttan soru
+
+1. **Kayıttan soru** sekmesine ders kaydının transkriptini veya ders notunu yapıştır. UTF-8 kodlu **.txt**, **.vtt** ve **.srt** dosyaları da seçebilirsin. **Örnek kayıt**, kurgusal bir ısı yalıtımı dersini yükler.
+2. Seviyeyi ve 1–20 arasında soru sayısını seçip **Soru kağıdı oluştur** düğmesine bas. Uygulama metindeki tanımları, tekrarları ve bağlaçları çevrimdışı inceler. Elinde yeterli malzeme varsa tanım, neden, sıra, karşılaştırma, örnek, boşluk doldurma ve yansıma soruları üretir.
+3. Her sorunun altına kendi cevabını yaz. Takılırsan önce yön, ardından anahtar sözcük ipucu açabilirsin. **Kaynakla karşılaştır** ilgili parçayı ve değindiğin ya da atladığın terimleri gösterir.
+4. İstersen **Soru kağıdımı ve cevaplarımı bu tarayıcıda sakla** seçeneğini aç. Son oluşturulan kağıdın metni, ayarları ve cevapları bu tarayıcıda saklanır. Seçeneği kapattığında bu kayıt silinir.
+5. Yazdırma ve Markdown çıktısında cevap yerleri boştur. Kaynak parçaları en sondaki **Cevap anahtarı** bölümündedir. **Claude’da aç**, soruları tek tek soran ve sonraki soruyu cevabına göre ayarlayan Sokratik istemi kopyalar. Bu adım internet ve kendi Claude hesabını gerektirir.
+
+Kayıt en fazla 100.000 karakter olabilir. Araç ses dosyasını metne dönüştürmez. Kısa veya dağınık notlardan daha az soru çıkabilir. Terim eşleşmesi ve metin benzerliği yaklaşık göstergelerdir. Bir cevaba puan verilmez.
+
 ## Gizlilik
 
 Site form verilerini sunucuya göndermez. Claude’a yapıştırdığın metin ve eklediğin notlar Claude ile paylaşılır. Uygulama kaynak kodu ve Claude raporunun ham metnini kalıcı olarak saklamaz. Skorlar, konu ilerlemesi ve öğrenme günlüğü kendi saklama seçeneklerini işaretlersen bu tarayıcının localStorage alanına yazılır. Seçeneği kapatınca ilgili kalıcı kayıt kaldırılır. **Skorları temizle** hem açık sayfadaki hem tarayıcıdaki skorları siler.
